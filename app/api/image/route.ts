@@ -41,7 +41,7 @@ export async function POST(req: Request) {
 
     const { prompt } = await req.json();
     const replicateModel =
-      req.headers.get("x-replicate-model") || "google/nano-banana-2-lite";
+      req.headers.get("x-replicate-model") || "google/nano-banana-2";
 
     try {
       const replicateProvider = replicateApiKey
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
         aspectRatio: "16:9",
       });
 
-      const base64 = `data:image/webp;base64,${Buffer.from(
+      const base64 = `data:${image.mediaType};base64,${Buffer.from(
         image.uint8Array
       ).toString("base64")}`;
 

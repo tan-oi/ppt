@@ -101,7 +101,7 @@
         const { googleKey } = getApiKeys();
         if (googleKey) {
           headers.set("x-google-api-key", googleKey);
-          headers.set("x-google-model", config.googleModel || "gemini-2.5-flash");
+          headers.set("x-google-model", config.googleModel || "gemini-3.5-flash-lite");
         }
 
         return fetch(url, {

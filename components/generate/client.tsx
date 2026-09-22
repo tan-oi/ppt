@@ -65,14 +65,14 @@ export function GenerateClient({
 
       if (config.googleApiKey) {
         headers.set("x-google-api-key", config.googleApiKey);
-        headers.set("x-google-model", config.googleModel || "gemini-2.5-flash");
+        headers.set("x-google-model", config.googleModel || "gemini-3.5-flash-lite");
       }
 
       if (config.replicateApiKey) {
         headers.set("x-replicate-api-key", config.replicateApiKey);
         headers.set(
           "x-replicate-model",
-          config.replicateModel || "google/nano-banana-2-lite"
+          config.replicateModel || "google/nano-banana-2"
         );
       }
 

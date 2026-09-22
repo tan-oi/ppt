@@ -99,7 +99,7 @@ export async function POST(req: Request) {
 
       const outlineSchema = createOutlineSchema(maxImagesAllowed > 0);
       const googleModel =
-        req.headers.get("x-google-model") || "gemini-2.5-flash";
+        req.headers.get("x-google-model") || "gemini-3.5-flash-lite";
 
       const googleProvider = googleApiKey
         ? createGoogleGenerativeAI({ apiKey: googleApiKey })

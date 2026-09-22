@@ -46,23 +46,21 @@ export const presetColors = [
 ];
 
 export const GOOGLE_MODELS = [
-  { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash", recommended: true },
+  { value: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
+  { value: "gemini-3.7-flash", label: "Gemini 3.7 Flash" },
   { value: "gemini-3.5-flash", label: "Gemini 3.5 Flash" },
+  { value: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite", recommended: true },
   { value: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash Lite" },
-  { value: "gemini-2.5-pro", label: "Gemini 2.5 Pro" },
-  { value: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash Lite" },
 ];
 
 export const REPLICATE_MODELS = [
-  {
-    value: "google/nano-banana-2-lite",
-    label: "Nano Banana 2 Lite",
-    recommended: true,
-  },
-  { value: "google/nano-banana-2", label: "Nano Banana 2" },
+  { value: "google/nano-banana-2", label: "Nano Banana 2", recommended: true },
+  { value: "google/nano-banana-2-lite", label: "Nano Banana 2 Lite" },
   { value: "google/nano-banana-pro", label: "Nano Banana Pro" },
-  { value: "black-forest-labs/flux-2-pro", label: "FLUX 2 Pro" },
+  { value: "black-forest-labs/flux-2-pro", label: "Flux 2 Pro" },
+  { value: "black-forest-labs/flux-2-dev", label: "Flux 2 Dev" },
   { value: "bytedance/seedream-4", label: "Seedream 4" },
+  { value: "bytedance/seedream-4.5", label: "Seedream 4.5" },
   { value: "openai/gpt-image-1.5", label: "GPT Image 1.5" },
 ];
 

@@ -37,9 +37,9 @@ export function GuestModeDialog() {
   useEffect(() => {
     setGoogleKey(config.googleApiKey || "");
     setReplicateKey(config.replicateApiKey || "");
-    setGoogleModelLocal(config.googleModel || "gemini-2.5-flash");
+    setGoogleModelLocal(config.googleModel || "gemini-3.5-flash-lite");
     setReplicateModelLocal(
-      config.replicateModel || "google/nano-banana-2-lite"
+      config.replicateModel || "google/nano-banana-2"
     );
   }, [config]);
 
