@@ -49,7 +49,7 @@ export default async function Library() {
           </div>
           <div className="flex gap-2 items-center">
             <NewPresentation userId={userId ?? null} />
-            <GuestButton type="config"/>
+            <GuestButton size="small" label="Config keys" />
           </div>
         </div>
 

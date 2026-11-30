@@ -1,7 +1,7 @@
 "use client";
 import { useUIStore } from "@/lib/store/ui-store";
 import { Button } from "../ui/button";
-import { ArrowRight, UserIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export function AuthButton({
   type,
@@ -32,8 +32,8 @@ export function AuthButton({
     return (
       <Button
         onClick={authModalRender}
-        className="font-semibold rounded-full hover:bg-zinc-200 transition-colors shadow-[0_0_15px_rgba(255,255,255,0.2)] whitespace-nowrap cursor-pointer"
-        size={"lg"}
+        variant="ghost"
+        className="h-11 rounded-full border border-white/10 bg-transparent px-8 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white whitespace-nowrap cursor-pointer"
       >
         {label}
       </Button>
@@ -51,30 +51,34 @@ export function AuthButton({
   }
 }
 
-export function GuestButton({ type }: { type: "config" | "guest" }) {
+export function GuestButton({
+  label,
+  size,
+}: {
+  label: string;
+  size: "small" | "big";
+}) {
   const toggleConfig = useUIStore((s) => s.setShowConfig);
 
-  if (type === "guest") {
+  if (size === "big") {
     return (
-      <>
-        <button
-          className="group flex h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-transparent px-8 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-          onClick={() => toggleConfig(true)}
-        >
-          <UserIcon className="w-4 h-4" />
-          Start as guest
-        </button>
-      </>
-    );
-  } else {
-    return (
-      <Button
+      <button
+        className="group flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground px-8 text-sm font-medium text-background shadow-[0_0_15px_rgba(255,255,255,0.2)] transition-[background-color,scale] duration-150 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
         onClick={() => toggleConfig(true)}
-        className="rounded-lg"
-        size={"default"}
       >
-        Config keys
-      </Button>
+        {label}
+        <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+      </button>
     );
   }
+
+  return (
+    <Button
+      onClick={() => toggleConfig(true)}
+      className="text-xs font-semibold rounded-full hover:bg-zinc-200 transition-colors shadow-[0_0_15px_rgba(255,255,255,0.2)] whitespace-nowrap cursor-pointer"
+      size={"sm"}
+    >
+      {label}
+    </Button>
+  );
 }

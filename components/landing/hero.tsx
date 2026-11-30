@@ -235,9 +235,7 @@ function DeckAnimation() {
 
                           <div className="col-span-4 flex flex-col gap-4">
                             <div className="p-5 rounded-xl bg-linear-to-br from-white/4 to-transparent border border-white/10 relative">
-                              <div className="absolute top-3 left-3 text-4xl text-white/10 leading-none select-none">
-                                "
-                              </div>
+                              <div className="absolute top-3 left-3 text-4xl text-white/10 leading-none select-none"></div>
                               <p className="text-xs text-white/80 italic leading-relaxed relative z-10 pt-2 pl-1">
                                 The new framework allows us to scale efficiently
                                 without compromising quality.
@@ -433,7 +431,7 @@ export function HeroComponent() {
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 1, delay: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
           >
-            <GuestButton type="guest" />
+            <GuestButton size="big" label="Start as guest" />
 
             <AuthButton type={"medium"} label="Sign in to get full benefits" />
 
