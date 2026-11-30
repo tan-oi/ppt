@@ -21,6 +21,7 @@
   import { useQueryState } from "nuqs";
   import { useGenerationStore } from "@/lib/store/generation-store";
   import { useApiConfigStore } from "@/lib/store/guest-mode-store";
+  import { DEFAULT_TEXT_MODEL } from "@/lib/const";
   import { useAutoSave } from "@/lib/hooks/useAutoSave";
   import { z } from "zod";
 
@@ -77,15 +78,14 @@
 
     const getApiKeys = () => {
       if (typeof window === "undefined") {
-        return { googleKey: "", replicateKey: "" };
+        return { openrouterKey: "", replicateKey: "" };
       }
-      const googleKey =
-        localStorage.getItem("guest-google-key") || config.googleApiKey || "";
+      const openrouterKey = config.openrouterApiKey || "";
       const replicateKey =
         localStorage.getItem("guest-replicate-key") ||
         config.replicateApiKey ||
         "";
-      return { googleKey, replicateKey };
+      return { openrouterKey, replicateKey };
     };
 
     const {
@@ -95,13 +95,13 @@
       error: llmError,
     } = useObject({
       api: "/api/generate-ppt",
-      schema: z.array(z.any()),
+      schema: z.object({ slides: z.array(z.any()) }),
       fetch: async (url, options) => {
         const headers = new Headers(options?.headers);
-        const { googleKey } = getApiKeys();
-        if (googleKey) {
-          headers.set("x-google-api-key", googleKey);
-          headers.set("x-google-model", config.googleModel || "gemini-3.5-flash-lite");
+        const { openrouterKey } = getApiKeys();
+        if (openrouterKey) {
+          headers.set("x-openrouter-api-key", openrouterKey);
+          headers.set("x-openrouter-model", config.openrouterModel || DEFAULT_TEXT_MODEL);
         }
 
         return fetch(url, {
@@ -114,11 +114,7 @@
         try {
           console.log("Raw response:", options.object);
 
-          let slides = options.object;
-
-          if (typeof slides === "string") {
-            slides = JSON.parse(slides);
-          }
+          const slides = options.object?.slides;
 
           if (!Array.isArray(slides) || slides.length === 0) {
             throw new Error("Invalid slides data");

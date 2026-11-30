@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { X, Key, ShieldCheck } from "lucide-react";
 import { motion } from "motion/react";
 
-import { GOOGLE_MODELS, REPLICATE_MODELS } from "@/lib/const";
+import { DEFAULT_TEXT_MODEL, TEXT_MODELS, REPLICATE_MODELS } from "@/lib/const";
 import { useUIStore } from "@/lib/store/ui-store";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -29,30 +29,30 @@ export function GuestModeDialog() {
 
   const showConfig = useUIStore((s) => s.showConfig);
   const setShowConfig = useUIStore((s) => s.setShowConfig);
-  const [googleKey, setGoogleKey] = useState("");
+  const [openrouterKey, setOpenrouterKey] = useState("");
   const [replicateKey, setReplicateKey] = useState("");
-  const [googleModel, setGoogleModelLocal] = useState("");
+  const [openrouterModel, setOpenrouterModelLocal] = useState("");
   const [replicateModel, setReplicateModelLocal] = useState("");
 
   useEffect(() => {
-    setGoogleKey(config.googleApiKey || "");
+    setOpenrouterKey(config.openrouterApiKey || "");
     setReplicateKey(config.replicateApiKey || "");
-    setGoogleModelLocal(config.googleModel || "gemini-3.5-flash-lite");
+    setOpenrouterModelLocal(config.openrouterModel || DEFAULT_TEXT_MODEL);
     setReplicateModelLocal(
       config.replicateModel || "google/nano-banana-2"
     );
   }, [config]);
 
   const handleSave = async () => {
-    if (!googleKey.trim()) {
-      toast.error("Google API key is required");
+    if (!openrouterKey.trim()) {
+      toast.error("OpenRouter API key is required");
       return;
     }
 
     updateConfig({
-      googleApiKey: googleKey.trim(),
+      openrouterApiKey: openrouterKey.trim(),
       replicateApiKey: replicateKey.trim(),
-      googleModel,
+      openrouterModel,
       replicateModel,
     });
 
@@ -130,13 +130,13 @@ export function GuestModeDialog() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Label
-                    htmlFor="google-key"
+                    htmlFor="openrouter-key"
                     className="text-sm font-medium text-zinc-300"
                   >
-                    Google API Key *
+                    OpenRouter API Key *
                   </Label>
                   <a
-                    href="https://aistudio.google.com/apikey"
+                    href="https://openrouter.ai/settings/keys"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline transition-colors"
@@ -145,29 +145,29 @@ export function GuestModeDialog() {
                   </a>
                 </div>
                 <Input
-                  id="google-key"
+                  id="openrouter-key"
                   type="text"
-                  placeholder="AIza..."
-                  value={googleKey}
-                  onChange={(e) => setGoogleKey(e.target.value)}
+                  placeholder="sk-or-..."
+                  value={openrouterKey}
+                  onChange={(e) => setOpenrouterKey(e.target.value)}
                   className="bg-zinc-900/50 border-white/10 text-white placeholder:text-zinc-500 focus:border-indigo-500/50"
                 />
                 <div className="space-y-2">
                   <Label
-                    htmlFor="google-model"
+                    htmlFor="text-model"
                     className="text-sm font-medium text-zinc-300"
                   >
-                    Google Model
+                    Text Model
                   </Label>
-                  <Select value={googleModel} onValueChange={setGoogleModelLocal}>
+                  <Select value={openrouterModel} onValueChange={setOpenrouterModelLocal}>
                     <SelectTrigger
-                      id="google-model"
+                      id="text-model"
                       className="bg-zinc-900/50 border-white/10 text-white"
                     >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-zinc-900 border-white/10">
-                      {GOOGLE_MODELS.map((model) => (
+                      {TEXT_MODELS.map((model) => (
                         <SelectItem
                           key={model.value}
                           value={model.value}

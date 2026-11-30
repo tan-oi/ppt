@@ -1,7 +1,8 @@
 import { auth } from "@/lib/auth";
 import { buildPresentationPrompt } from "@/lib/config/prompt";
 import { prisma } from "@/lib/prisma";
-import { google, createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createOpenRouter, openrouter } from "@openrouter/ai-sdk-provider";
+import { DEFAULT_TEXT_MODEL } from "@/lib/const";
 import { generateObject } from "ai";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
 
   const userId = session?.user?.id;
 
-  const googleApiKey = req.headers.get("x-google-api-key");
+  const openrouterApiKey = req.headers.get("x-openrouter-api-key");
 
   const isGuestMode = !userId;
 
@@ -27,7 +28,12 @@ export async function POST(req: Request) {
   //   );
   // }
 
-  console.log(userId, googleApiKey);
+  console.log("[outline] request", {
+    mode: isGuestMode ? "guest" : "auth",
+    userId: userId ?? null,
+    hasApiKey: Boolean(openrouterApiKey),
+    model: req.headers.get("x-openrouter-model"),
+  });
 
   try {
     const body = await req.json();
@@ -86,6 +92,7 @@ export async function POST(req: Request) {
 
     const { instructions, type, style, tone } = parsed.data;
     let slideObject;
+    let startedAt = 0;
 
     try {
       const systemPrompt = buildPresentationPrompt({
@@ -98,26 +105,91 @@ export async function POST(req: Request) {
       });
 
       const outlineSchema = createOutlineSchema(maxImagesAllowed > 0);
-      const googleModel =
-        req.headers.get("x-google-model") || "gemini-3.5-flash-lite";
+      const textModel =
+        req.headers.get("x-openrouter-model") || DEFAULT_TEXT_MODEL;
 
-      const googleProvider = googleApiKey
-        ? createGoogleGenerativeAI({ apiKey: googleApiKey })
-        : google;
+      const provider = openrouterApiKey
+        ? createOpenRouter({ apiKey: openrouterApiKey })
+        : openrouter;
 
-      const { object } = await generateObject({
-        model: googleProvider(googleModel),
+      console.log("[outline] generating", {
+        model: textModel,
+        slidesNo,
+        type,
+        tone,
+        style,
+        systemPromptChars: systemPrompt.length,
+      });
+      startedAt = Date.now();
+
+      const { object, finishReason, usage, warnings } = await generateObject({
+        model: provider(textModel, { reasoning: { effort: "low" } }),
         output: "array",
         schema: outlineSchema,
         system: systemPrompt,
-        prompt: "Do as asked!",
+        prompt: `Generate all ${slidesNo} slides of the outline now.`,
       });
+
+      console.log("[outline] done", {
+        ms: Date.now() - startedAt,
+        slides: object.length,
+        finishReason,
+        usage,
+        warnings,
+      });
+
+      if (object.length !== slidesNo) {
+        console.error("[outline] slide count mismatch", {
+          requested: slidesNo,
+          received: object.length,
+        });
+      }
 
       slideObject = object;
     } catch (err: any) {
       const errorMessage = err.message?.toLowerCase() || "";
-      console.log(err.message);
+      console.error("[outline] generation failed", {
+        ms: startedAt ? Date.now() - startedAt : null,
+        name: err.name,
+        message: err.message,
+        statusCode: err.statusCode ?? err.status,
+        url: err.url,
+        isRetryable: err.isRetryable,
+        finishReason: err.finishReason,
+        usage: err.usage,
+        reason: err.reason,
+        lastError: err.lastError?.message,
+        cause: err.cause?.message ?? err.cause,
+        responseBody: err.responseBody?.slice?.(0, 2000),
+        text: err.text?.slice?.(0, 2000),
+      });
+
+      const providerError = err.lastError ?? err;
+      const providerStatus = providerError.statusCode ?? providerError.status;
+
+      if (providerStatus === 503) {
+        return NextResponse.json(
+          { error: "MODEL_OVERLOADED", message: providerError.message },
+          { status: 503 }
+        );
+      }
+
+      if (providerStatus === 402) {
+        return NextResponse.json(
+          { error: "NO_CREDITS", message: providerError.message },
+          { status: 402 }
+        );
+      }
+
+      if (providerStatus === 429) {
+        return NextResponse.json(
+          { error: "RATE_LIMITED", message: providerError.message },
+          { status: 429 }
+        );
+      }
+
       const isAuthError =
+        err.name === "AI_LoadAPIKeyError" ||
         err.status === 401 ||
         err.statusCode === 401 ||
         errorMessage.includes("unauthorized") ||
@@ -134,7 +206,7 @@ export async function POST(req: Request) {
           {
             error: "INVALID_API_KEY",
             message:
-              "Invalid Google API key. Please check your API key and try again.",
+              "Invalid OpenRouter API key. Please check your API key and try again.",
           },
           { status: 401 }
         );
@@ -179,6 +251,12 @@ export async function POST(req: Request) {
       { status: 200 }
     );
   } catch (err: any) {
+    console.error("[outline] request failed", {
+      name: err.name,
+      message: err.message,
+      code: err.code,
+      cause: err.cause?.code ?? err.cause?.message ?? err.cause,
+    });
     return NextResponse.json(
       {
         error: "UNKNOWN_ERROR",

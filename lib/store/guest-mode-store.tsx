@@ -2,20 +2,20 @@
 
 import { create } from "zustand";
 import { persist, StorageValue } from "zustand/middleware";
-import { GOOGLE_MODELS, REPLICATE_MODELS } from "@/lib/const";
+import { DEFAULT_TEXT_MODEL, TEXT_MODELS, REPLICATE_MODELS } from "@/lib/const";
 
 export interface ApiConfig {
-  googleApiKey: string;
+  openrouterApiKey: string;
   replicateApiKey: string;
-  googleModel: string;
+  openrouterModel: string;
   replicateModel: string;
 }
 
 interface ApiConfigState {
   config: ApiConfig;
-  setGoogleApiKey: (key: string) => void;
+  setOpenrouterApiKey: (key: string) => void;
   setReplicateApiKey: (key: string) => void;
-  setGoogleModel: (model: string) => void;
+  setOpenrouterModel: (model: string) => void;
   setReplicateModel: (model: string) => void;
   updateConfig: (config: Partial<ApiConfig>) => void;
   clearApiKeys: () => void;
@@ -23,9 +23,9 @@ interface ApiConfigState {
 }
 
 const defaultConfig: ApiConfig = {
-  googleApiKey: "",
+  openrouterApiKey: "",
   replicateApiKey: "",
-  googleModel: "gemini-3.5-flash-lite",
+  openrouterModel: DEFAULT_TEXT_MODEL,
   replicateModel: "google/nano-banana-2",
 };
 
@@ -33,17 +33,17 @@ export const useApiConfigStore = create<ApiConfigState>()(
   persist(
     (set) => ({
       config: defaultConfig,
-      setGoogleApiKey: (key: string) =>
+      setOpenrouterApiKey: (key: string) =>
         set((state) => ({
-          config: { ...state.config, googleApiKey: key },
+          config: { ...state.config, openrouterApiKey: key },
         })),
       setReplicateApiKey: (key: string) =>
         set((state) => ({
           config: { ...state.config, replicateApiKey: key },
         })),
-      setGoogleModel: (model: string) =>
+      setOpenrouterModel: (model: string) =>
         set((state) => ({
-          config: { ...state.config, googleModel: model },
+          config: { ...state.config, openrouterModel: model },
         })),
       setReplicateModel: (model: string) =>
         set((state) => ({
@@ -57,7 +57,7 @@ export const useApiConfigStore = create<ApiConfigState>()(
         set((state) => ({
           config: {
             ...state.config,
-            googleApiKey: "",
+            openrouterApiKey: "",
             replicateApiKey: "",
           },
         })),
@@ -68,15 +68,16 @@ export const useApiConfigStore = create<ApiConfigState>()(
     }),
     {
       name: "api-config-storage",
-      version: 2,
+      version: 3,
       migrate: (persistedState) => {
         const state = persistedState as ApiConfigState;
         return {
           ...state,
           config: {
             ...defaultConfig,
-            ...state.config,
-            replicateModel: defaultConfig.replicateModel,
+            replicateApiKey: state.config?.replicateApiKey ?? "",
+            replicateModel:
+              state.config?.replicateModel ?? defaultConfig.replicateModel,
           },
         };
       },
@@ -91,8 +92,8 @@ export const useApiConfigStore = create<ApiConfigState>()(
             const stored = JSON.parse(str) as StorageValue<ApiConfigState>;
             const config = stored.state?.config;
             if (config) {
-              if (!GOOGLE_MODELS.some(({ value }) => value === config.googleModel)) {
-                config.googleModel = defaultConfig.googleModel;
+              if (!TEXT_MODELS.some(({ value }) => value === config.openrouterModel)) {
+                config.openrouterModel = defaultConfig.openrouterModel;
               }
               if (!REPLICATE_MODELS.some(({ value }) => value === config.replicateModel)) {
                 config.replicateModel = defaultConfig.replicateModel;

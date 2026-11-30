@@ -45,12 +45,15 @@ export const presetColors = [
   "#9575f6", // Crypto Midnight
 ];
 
-export const GOOGLE_MODELS = [
-  { value: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
-  { value: "gemini-3.7-flash", label: "Gemini 3.7 Flash" },
-  { value: "gemini-3.5-flash", label: "Gemini 3.5 Flash" },
-  { value: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite", recommended: true },
-  { value: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash Lite" },
+export const DEFAULT_TEXT_MODEL = "deepseek/deepseek-v4.1-flash";
+
+export const TEXT_MODELS = [
+  { value: "deepseek/deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", recommended: true },
+  { value: "openai/gpt-6-luna", label: "GPT-6 Luna" },
+  { value: "anthropic/claude-haiku-5.5", label: "Claude Haiku 5.5" },
+  { value: "anthropic/claude-sonnet-5.5", label: "Claude Sonnet 5.5" },
+  { value: "moonshotai/kimi-k3.1-pro", label: "Kimi K3.1 Pro" },
+  { value: "nvidia/nemotron-3.5-super-vl:free", label: "Nemotron 3.5 Super (free)" },
 ];
 
 export const REPLICATE_MODELS = [
@@ -74,5 +77,11 @@ export const ERROR_MESSAGES: Record<string, string> = {
   UNKNOWN_ERROR: "Something went wrong. Please try again.",
   INSUFFICIENT_ALLOWANCE: "You've exhausted your limit",
   INVALID_API_KEY:
-    "Invalid API key. Please check your Google API key in settings and try again.",
+    "Invalid API key. Please check your OpenRouter API key in settings and try again.",
+  MODEL_OVERLOADED:
+    "This model's providers are overloaded right now. This is on their side, not Glyph. Try again in a minute or pick another model in API settings.",
+  RATE_LIMITED:
+    "Your OpenRouter key hit a rate limit. Free models have tight daily limits. Wait a bit, or pick another model in API settings.",
+  NO_CREDITS:
+    "Your OpenRouter account is out of credits. Top up on openrouter.ai or pick a free model in API settings.",
 };

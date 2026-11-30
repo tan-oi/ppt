@@ -21,9 +21,8 @@ const nextConfig: NextConfig = {
     ],
   },
   compiler: {
-    removeConsole: {
-      exclude: ["error"],
-    },
+    removeConsole:
+      process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,
   },
 };
 

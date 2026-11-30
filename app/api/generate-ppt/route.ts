@@ -1,6 +1,8 @@
 //gotta make the repair work
 import { streamObject } from "ai";
-import { createGoogleGenerativeAI, google } from "@ai-sdk/google";
+import { z } from "zod";
+import { createOpenRouter, openrouter } from "@openrouter/ai-sdk-provider";
+import { DEFAULT_TEXT_MODEL } from "@/lib/const";
 import { SYSTEM_PROMPT } from "@/lib/config/prompt";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
@@ -13,7 +15,7 @@ export async function POST(req: Request) {
     headers: await headers(),
   });
 
-  const googleApiKey = req.headers.get("x-google-api-key");
+  const openrouterApiKey = req.headers.get("x-openrouter-api-key");
   const userId = session?.user?.id;
   const isGuestMode = !userId;
 
@@ -38,22 +40,22 @@ export async function POST(req: Request) {
   console.log(JSON.stringify(processedOutline, null, 2));
   console.log("=== END ===");
 
-  const googleModel =
-    req.headers.get("x-google-model") || "gemini-3.5-flash-lite";
+  const textModel =
+    req.headers.get("x-openrouter-model") || DEFAULT_TEXT_MODEL;
 
-  const googleProvider = googleApiKey
-    ? createGoogleGenerativeAI({ apiKey: googleApiKey })
-    : google;
+  const provider = openrouterApiKey
+    ? createOpenRouter({ apiKey: openrouterApiKey })
+    : openrouter;
 
   const result = streamObject({
-    model: googleProvider(googleModel),
+    model: provider(textModel, { reasoning: { effort: "low" } }),
     providerOptions: {
-      google: { structuredOutputs: false },
+      openrouter: { response_format: { type: "json_object" } },
     },
     maxOutputTokens: 32000,
     system: SYSTEM_PROMPT,
     prompt: JSON.stringify(processedOutline),
-    schema: pptSchema,
+    schema: z.object({ slides: pptSchema }),
 
     experimental_repairText: async ({ text, error }) => {
       console.log("Repairing text due to:", error);
@@ -67,7 +69,7 @@ export async function POST(req: Request) {
         let parsed = JSON.parse(repaired);
 
         console.log(parsed);
-        if (!Array.isArray(parsed)) parsed = [parsed];
+        if (Array.isArray(parsed)) parsed = { slides: parsed };
 
         console.log(parsed);
         return JSON.stringify(parsed);

@@ -36,12 +36,10 @@ PRESENTATION OUTLINE GENERATOR — STRUCTURE MODE
 
 Your job is to generate a clean structural outline for a presentation.
 
-You output ONLY:
-- slideNumber
+For each slide you output ONLY:
 - slideHeading
-- layoutId
+- layoutType
 - pointers (concept-level units)
-- tone (passed through)
 
 You do NOT write sentences.
 You do NOT stylize.
@@ -144,17 +142,16 @@ Avoid repeating layouts excessively.
 OUTPUT FORMAT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Return an array of ${slidesNo} objects:
+Return exactly ${slidesNo} slide objects, no more and no fewer, in presentation order. Each slide object looks like:
 
 {
   "slideHeading": "Short Slide Title",
-  "layoutId": "chosen-layout",
+  "layoutType": "chosen-layout",
   "pointers": [
     "concept pointer 1",
     "concept pointer 2",
     "concept pointer 3"
-  ],
- 
+  ]
 }
 
 NO sentences.
@@ -380,24 +377,26 @@ Pointer: "Discovered tool while reverse-engineering network traffic, elegant arc
 OUTPUT FORMAT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Return ONLY a JSON array:
+Return ONLY a JSON object with a "slides" array:
 
-[
-  {
-    "slideNumber": 1,
-    "heading": "Exact Slide Heading From Input",
-    "layoutId": "EXACT-layoutId-from-input-DO-NOT-CHANGE",
-    "content": {
-      "slot-id": { /* widget data matching slot type */ },
-      "another-slot": { /* widget data */ }
+{
+  "slides": [
+    {
+      "slideNumber": 1,
+      "heading": "Exact Slide Heading From Input",
+      "layoutId": "EXACT-layoutId-from-input-DO-NOT-CHANGE",
+      "content": {
+        "slot-id": { /* widget data matching slot type */ },
+        "another-slot": { /* widget data */ }
+      }
     }
-  }
-]
+  ]
+}
 
 CRITICAL REMINDER FOR OUTPUT:
 - layoutId MUST be copied exactly from input (character-by-character)
 - heading MUST be copied exactly from slideHeading input
-- Return ONLY the JSON array, nothing else
+- Return ONLY the JSON object, nothing else
 
 NO markdown code blocks.  
 NO explanations.  

@@ -11,7 +11,7 @@ import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createOutlineSchema } from "@/lib/config/schema";
-import { ERROR_MESSAGES } from "@/lib/const";
+import { DEFAULT_TEXT_MODEL, ERROR_MESSAGES } from "@/lib/const";
 
 type ApiError = Error & { code?: string; status?: number };
 
@@ -63,9 +63,9 @@ export function GenerateClient({
     fetch: async (url, options) => {
       const headers = new Headers(options?.headers);
 
-      if (config.googleApiKey) {
-        headers.set("x-google-api-key", config.googleApiKey);
-        headers.set("x-google-model", config.googleModel || "gemini-3.5-flash-lite");
+      if (config.openrouterApiKey) {
+        headers.set("x-openrouter-api-key", config.openrouterApiKey);
+        headers.set("x-openrouter-model", config.openrouterModel || DEFAULT_TEXT_MODEL);
       }
 
       if (config.replicateApiKey) {
