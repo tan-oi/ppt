@@ -28,6 +28,7 @@ export const TYPE_TO_WIDGET: Record<string, string> = {
   image: "image",
 };
 type GenType = "prompt" | "text" | "link";
+export type ContentSource = Exclude<GenType, "link">;
 export type PresentationTone =
   | "professional"
   | "creative"
@@ -109,7 +110,7 @@ export const useGenerationStore = create<GenerationInterface>((set, get) => ({
     set({
       ticket: value,
     }),
-  slidesCount: 1,
+  slidesCount: 6,
   setSlidesCount: (count) =>
     set({
       slidesCount: count,

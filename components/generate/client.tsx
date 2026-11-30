@@ -1,10 +1,14 @@
 "use client";
-import { useGenerationStore } from "@/lib/store/generation-store";
+import {
+  ContentSource,
+  useGenerationStore,
+} from "@/lib/store/generation-store";
 import { useApiConfigStore } from "@/lib/store/guest-mode-store";
 import { PresentationOptions } from "./options";
-import { PromptInput } from "./prompt";
+import { PromptExamples, PromptInput } from "./prompt";
 import { Text } from "./text";
 import { OutlineViewer } from "./outline-viewer";
+import { FlowHeader } from "./flow-header";
 import { useEffect, useState } from "react";
 import { experimental_useObject as useObject } from "@ai-sdk/react";
 import { z } from "zod";
@@ -15,22 +19,23 @@ import { DEFAULT_TEXT_MODEL, ERROR_MESSAGES } from "@/lib/const";
 
 type ApiError = Error & { code?: string; status?: number };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const COMPONENTS: Record<"text" | "prompt", React.FC<any>> = {
+const COMPONENTS: Record<ContentSource, React.FC> = {
   text: Text,
   prompt: PromptInput,
 };
 
-export function GenerateClient({
-  type,
-  ...props
-}: {
-  type: "text" | "prompt";
-  [key: string]: unknown;
-}) {
-  const plan = props.plan as "free" | "pro" | "basic";
-  const userId = props.userId as string | null;
+const COPY = {
+  prompt: {
+    title: "What's your deck about?",
+    empty: "Describe your presentation first",
+  },
+  text: {
+    title: "Paste your content",
+    empty: "Paste some content first",
+  },
+};
 
+export function GenerateClient({ type }: { type: ContentSource }) {
   const router = useRouter();
   const setGenerateType = useGenerationStore((s) => s.setGenerateType);
   const setResult = useGenerationStore((s) => s.setResult);
@@ -56,7 +61,7 @@ export function GenerateClient({
 
   const config = useApiConfigStore((s) => s.config);
 
-  const { submit } = useObject({
+  const { submit, stop } = useObject({
     api: "/api/generate-outline",
     schema: apiResponseSchema,
 
@@ -65,7 +70,10 @@ export function GenerateClient({
 
       if (config.openrouterApiKey) {
         headers.set("x-openrouter-api-key", config.openrouterApiKey);
-        headers.set("x-openrouter-model", config.openrouterModel || DEFAULT_TEXT_MODEL);
+        headers.set(
+          "x-openrouter-model",
+          config.openrouterModel || DEFAULT_TEXT_MODEL
+        );
       }
 
       if (config.replicateApiKey) {
@@ -100,7 +108,6 @@ export function GenerateClient({
         return;
       }
       setResult(event.object.slidesOutline);
-      toast.success("Outline created successfully");
       const id = `ai-${event.object.presentationId}`;
       setId(id);
       setTicket(event.object.ticket);
@@ -127,7 +134,10 @@ export function GenerateClient({
         return;
       }
 
-      if (error.code === "INVALID_API_KEY") {
+      if (
+        error.code === "INVALID_API_KEY" ||
+        error.code === "MISSING_API_KEY"
+      ) {
         toast.error(message, {
           duration: 5000,
           action: {
@@ -161,8 +171,8 @@ export function GenerateClient({
     const { userInstruction, slidesCount, tone, writeStyle } =
       useGenerationStore.getState();
 
-    if (!userInstruction || !slidesCount) {
-      toast.error("Please provide instructions and slides count");
+    if (!userInstruction.trim()) {
+      toast.error(COPY[type].empty);
       return;
     }
     setResult(null);
@@ -179,18 +189,36 @@ export function GenerateClient({
     });
   };
 
-  if (!mount) return <p>Loading...</p>;
-  if (screen === "result")
-    return <OutlineViewer plan={plan} userId={userId ?? null} />;
+  const backToForm = () => {
+    stop();
+    setResult(null);
+    setScreen("form");
+    window.history.replaceState(null, "", `/create/generate?type=${type}`);
+  };
+
+  if (!mount) return null;
+  if (screen === "result") return <OutlineViewer onBack={backToForm} />;
 
   return (
-    <div className="flex flex-col max-w-7xl mx-auto min-h-screen space-y-6">
-      <Component {...props} />
-      <PresentationOptions
-        type={type}
-        handleClick={handleClick}
-        mode={userId ? "auth" : "guest"}
+    <div className="min-h-screen pb-20 text-foreground">
+      <FlowHeader
+        step={0}
+        title={COPY[type].title}
+        backHref="/create"
+        className="max-w-3xl"
       />
+      <div className="mx-auto mt-8 max-w-3xl space-y-4 px-6">
+        <div
+          onKeyDown={(e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") handleClick();
+          }}
+          className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/30 transition-colors focus-within:border-neutral-600"
+        >
+          <Component />
+          <PresentationOptions type={type} handleClick={handleClick} />
+        </div>
+        {type === "prompt" && <PromptExamples />}
+      </div>
     </div>
   );
 }
