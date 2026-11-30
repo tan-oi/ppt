@@ -57,45 +57,7 @@ export async function POST(req: Request) {
     }
     const { slidesNo } = parsed.data;
 
-    let maxImagesAllowed = 0;
-
-    // if (!isGuestMode) {
-    //   const planCheck = await requestValidation(userId, slidesNo);
-    //   if (!planCheck.allowed) {
-    //     return NextResponse.json(
-    //       {
-    //         error: planCheck.error,
-    //         message: planCheck.message,
-    //         upgrade: true,
-    //       },
-    //       {
-    //         status: 402,
-    //       }
-    //     );
-    //   }
-
-    //   maxImagesAllowed = planCheck.maxImagesAllowed ?? 0;
-
-    //   const requiredCredits = Number(process.env.PPT_REQUIRED_CREDITS);
-    //   const isDeducted = await deductCredits({
-    //     type: "ppt",
-    //     amount: requiredCredits,
-    //     userId: userId,
-    //   });
-
-    //   if (!isDeducted.ok) {
-    //     return NextResponse.json(
-    //       {
-    //         error: isDeducted.error,
-    //         message: "You've exhausted your credits to make presentations",
-    //         upgrade: true,
-    //       },
-    //       {
-    //         status: 402,
-    //       }
-    //     );
-    //   }
-    // }
+    const maxImagesAllowed = 0;
 
     const { instructions, type, style, tone } = parsed.data;
     let slideObject;
@@ -200,11 +162,6 @@ export async function POST(req: Request) {
         errorMessage.includes("unauthorized") ||
         errorMessage.includes("invalid api key") ||
         errorMessage.includes("authentication");
-
-      // if (!isGuestMode) {
-      //   const requiredCredits = Number(process.env.PPT_REQUIRED_CREDITS);
-      //   await refundCredits({ userId, amount: requiredCredits });
-      // }
 
       if (isAuthError) {
         return NextResponse.json(

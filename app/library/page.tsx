@@ -3,8 +3,6 @@ import { Separator } from "@/components/ui/separator";
 
 import { getLibraryData } from "@/lib/functions/getPresentation";
 
-import { CreditViewer } from "@/components/library/credit-viewer";
-import { preloadUserCache } from "@/lib/functions/userCache";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { PresentationList } from "@/components/library/presentation-list";
@@ -18,11 +16,9 @@ export default async function Library() {
 
   const userId = session?.user?.id;
   console.log(userId);
-  let data = null;
   let cloudPresentations: AboutPresentation[] = [];
 
   if (userId) {
-    // data = await preloadUserCache(userId, ["plan", "credits"]);
     const getLibrary = await getLibraryData(userId);
     if (getLibrary?.success && getLibrary.presentations) {
       cloudPresentations = getLibrary.presentations;
@@ -52,12 +48,6 @@ export default async function Library() {
             </p>
           </div>
           <div className="flex gap-2 items-center">
-            {/* {userId && data && (
-              <CreditViewer
-                credits={data?.credits as number}
-                currentPlan={data?.plan as string}
-              />
-            )} */}
             <NewPresentation userId={userId ?? null} />
             <GuestButton type="config"/>
           </div>

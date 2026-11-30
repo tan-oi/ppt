@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { createReplicate } from "@ai-sdk/replicate";
 import { experimental_generateImage as generateImage } from "ai";
-import { deductCredits, refundCredits } from "@/lib/functions/credits";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 
@@ -20,13 +19,6 @@ export async function POST(req: Request) {
   const replicateApiKey = req.headers.get("x-replicate-api-key");
   const isGuestMode = !session?.user?.id;
 
-  if (!session?.user?.id && !isGuestMode) {
-    return NextResponse.json(
-      { success: false, error: "UNAUTHORIZED" },
-      { status: 401 }
-    );
-  }
-
   if (!replicateApiKey) {
     return NextResponse.json(
       {
@@ -37,18 +29,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const userId = session?.user?.id || "guest";
-  const creditCost = 3;
-
   try {
-    // if (!isGuestMode) {
-    //   await deductCredits({
-    //     type: "image",
-    //     amount: creditCost,
-    //     userId,
-    //   });
-    // }
-
     const { prompt } = await req.json();
     const replicateModel =
       req.headers.get("x-replicate-model") || "google/nano-banana-2";
@@ -95,13 +76,6 @@ export async function POST(req: Request) {
         errorMessage.includes("unauthorized") ||
         errorMessage.includes("invalid") ||
         errorMessage.includes("authentication");
-
-      // if (!isGuestMode) {
-      //   await refundCredits({
-      //     userId,
-      //     amount: creditCost,
-      //   });
-      // }
 
       if (isAuthError) {
         return NextResponse.json(

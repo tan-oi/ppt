@@ -6,19 +6,6 @@ import { useUIStore } from "@/lib/store/ui-store";
 import { AuthButton } from "../base/auth-button";
 export function CallToAction() {
   const toggleAuth = useUIStore((s) => s.toggleAuth);
-  // const handleBuy = async () => {
-  //   try {
-  //     const res = await fetch("/api/checkout", {
-  //       method: "POST",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({ key: "pro" }),
-  //     });
-
-  //     const data = await res.json();
-
-  //     window.location.href = data.checkout_url;
-  //   } catch (_) {}
-  // };
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-20 relative overflow-hidden">

@@ -21,10 +21,6 @@ export function FaqsSection() {
         <p className="text-zinc-50 text-center text-md sm:text-xl md:text-3xl tracking-tighter">
           Frequently asked questions
         </p>
-
-        <p className="text-xs sm:text-md md:text-lg text-center text-muted-foreground">
-          Get all your answers to the most common queries here in a jiffy
-        </p>
       </div>
 
       <Accordion
@@ -70,12 +66,6 @@ export function FaqsSection() {
           </motion.div>
         ))}
       </Accordion>
-      <p className="text-muted-foreground text-center">
-        Can't find what you're looking for? Contact our{" "}
-        <a className="text-primary hover:underline" href="#">
-          customer support team
-        </a>
-      </p>
     </div>
   );
 }
@@ -83,62 +73,50 @@ export function FaqsSection() {
 const questions = [
   {
     id: "item-1",
-    title: "What does the platform do?",
+    title: "What does Glyph do?",
     content:
-      "It generates complete presentation outlines and final slides using AI. It supports text-based, link-based, and prompt-based input, and can optionally generate AI images depending on the user's plan.",
+      "It turns a prompt or your own notes into a slide deck. You review and edit the outline first, then Glyph builds the slides.",
   },
   {
     id: "item-2",
-    title: "Who is this platform for?",
+    title: "Is it free?",
     content:
-      "Anyone who needs fast, structured presentations without manual slide creation. Students, founders, operators, and teams who want instant outlines and well-formatted decks.",
+      "Glyph has no payments. You use your own API keys and pay the AI providers directly for what you use.",
   },
   {
     id: "item-3",
-    title: "How does the credit system work?",
+    title: "Which API keys do I need?",
     content:
-      "Each generation consumes credits depending on what is generated. Outline generation uses standard credits. AI images require additional credits. Credits are deducted instantly from the user's balance.",
+      "An OpenRouter key for text. A Replicate key is optional and only needed for AI images.",
   },
   {
     id: "item-4",
-    title: "What happens if I run out of credits?",
+    title: "Where are my keys stored?",
     content:
-      "You cannot generate content or images until credits are replenished. Paid users can buy more credits or upgrade their subscription.",
+      "Only in your browser. With each request they pass through our server to the AI provider, and are never saved or logged.",
   },
   {
     id: "item-5",
-    title: "Are AI images available on all plans?",
+    title: "Which AI models can I use?",
     content:
-      "No. Free users get stock placeholder images. Paid plans unlock AI-generated images with credit deductions per image.",
+      "You pick the model in API settings: DeepSeek, GPT, Claude, Kimi or a free Nemotron model for text, and Nano Banana, Flux, Seedream or GPT Image for images.",
   },
   {
     id: "item-6",
-    title: "Is there a limit on how many images I can generate at once?",
+    title: "Do I need a Replicate key?",
     content:
-      "Yes. A single operation can generate a maximum of four AI images. This limit exists to prevent throttling and ensure stable performance. The limit will be increased in future updates as system capacity improves.",
+      "Only for AI images. Without one, pick placeholder images in the outline step.",
   },
   {
     id: "item-7",
-    title: "Do unused credits expire?",
+    title: "Can I edit the deck?",
     content:
-      "Credits persist. They do not expire unless explicitly stated in a future policy update.",
+      "Yes. In the outline you can change headings, points and layouts, and reorder, add or remove slides. Then edit every slide in the editor.",
   },
   {
     id: "item-8",
-    title: "How does subscription billing work?",
+    title: "Do I need an account?",
     content:
-      "Subscription purchases are handled through Dodo Payments. Your plan controls your credit allowances, image-generation access, and feature limits.",
-  },
-  {
-    id: "item-9",
-    title: "What happens if AI generation fails?",
-    content:
-      "If an AI task fails due to a model or system issue, credits used for that task are refunded automatically.",
-  },
-  {
-    id: "item-10",
-    title: "Can I edit slides after generation?",
-    content:
-      "Yes. Headings, pointers, and layout types can be edited before finalizing the presentation.",
+      "No. Without one, your decks are saved in your browser. Sign in to keep them in the cloud.",
   },
 ];
