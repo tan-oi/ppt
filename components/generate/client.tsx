@@ -154,12 +154,6 @@ export function GenerateClient({ type }: { type: ContentSource }) {
         return;
       }
 
-      if (error.code && error.code.includes("INSUFFICIENT")) {
-        toast.error(error.message);
-        setScreen("form");
-        return;
-      }
-
       toast.error(message);
       setScreen("form");
     },

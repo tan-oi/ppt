@@ -70,12 +70,9 @@ export const REPLICATE_MODELS = [
 export const ERROR_MESSAGES: Record<string, string> = {
   UNAUTHORIZED: "You need to be logged in to do this.",
   VALIDATION_ERROR: "Please check your inputs and try again.",
-  INSUFFICIENT_CREDITS:
-    "You don't have enough credits to generate this presentation.",
   AI_GENERATION_ERROR:
     "The AI couldn't generate slides. Try different instructions.",
   UNKNOWN_ERROR: "Something went wrong. Please try again.",
-  INSUFFICIENT_ALLOWANCE: "You've exhausted your limit",
   MISSING_API_KEY:
     "Add your OpenRouter API key in API settings to generate presentations.",
   INVALID_API_KEY:
