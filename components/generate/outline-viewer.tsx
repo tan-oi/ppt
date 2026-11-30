@@ -300,7 +300,7 @@ export function OutlineViewer({ onBack }: { onBack: () => void }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="stock">Stock photos</SelectItem>
+                <SelectItem value="stock">Placeholder image</SelectItem>
                 <SelectItem value="ai">AI-generated</SelectItem>
               </SelectContent>
             </Select>
