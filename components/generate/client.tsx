@@ -4,6 +4,7 @@ import {
   useGenerationStore,
 } from "@/lib/store/generation-store";
 import { useApiConfigStore } from "@/lib/store/guest-mode-store";
+import { useUIStore } from "@/lib/store/ui-store";
 import { PresentationOptions } from "./options";
 import { PromptExamples, PromptInput } from "./prompt";
 import { Text } from "./text";
@@ -138,18 +139,8 @@ export function GenerateClient({ type }: { type: ContentSource }) {
         error.code === "INVALID_API_KEY" ||
         error.code === "MISSING_API_KEY"
       ) {
-        toast.error(message, {
-          duration: 5000,
-          action: {
-            label: "Open Settings",
-            onClick: () => {
-              console.log("i was cliekd mate");
-            },
-          },
-        });
-
-        router.replace("/create?config=true");
-
+        toast.error(message, { duration: 5000 });
+        useUIStore.getState().setShowConfig(true);
         setScreen("form");
         return;
       }
