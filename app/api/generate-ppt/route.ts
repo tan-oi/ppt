@@ -1,8 +1,8 @@
 //gotta make the repair work
 import { streamObject } from "ai";
 import { z } from "zod";
-import { createOpenRouter, openrouter } from "@openrouter/ai-sdk-provider";
-import { DEFAULT_TEXT_MODEL } from "@/lib/const";
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import { DEFAULT_TEXT_MODEL, ERROR_MESSAGES } from "@/lib/const";
 import { SYSTEM_PROMPT } from "@/lib/config/prompt";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
@@ -21,6 +21,13 @@ export async function POST(req: Request) {
 
   if (!session && !isGuestMode) {
     return new Response("Unauthorized", { status: 401 });
+  }
+
+  if (!openrouterApiKey) {
+    return Response.json(
+      { error: "MISSING_API_KEY", message: ERROR_MESSAGES.MISSING_API_KEY },
+      { status: 401 }
+    );
   }
 
   const userText = await req.json();
@@ -43,9 +50,7 @@ export async function POST(req: Request) {
   const textModel =
     req.headers.get("x-openrouter-model") || DEFAULT_TEXT_MODEL;
 
-  const provider = openrouterApiKey
-    ? createOpenRouter({ apiKey: openrouterApiKey })
-    : openrouter;
+  const provider = createOpenRouter({ apiKey: openrouterApiKey });
 
   const result = streamObject({
     model: provider(textModel, { reasoning: { effort: "low" } }),

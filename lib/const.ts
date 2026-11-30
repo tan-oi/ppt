@@ -76,6 +76,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
     "The AI couldn't generate slides. Try different instructions.",
   UNKNOWN_ERROR: "Something went wrong. Please try again.",
   INSUFFICIENT_ALLOWANCE: "You've exhausted your limit",
+  MISSING_API_KEY:
+    "Add your OpenRouter API key in API settings to generate presentations.",
   INVALID_API_KEY:
     "Invalid API key. Please check your OpenRouter API key in settings and try again.",
   MODEL_OVERLOADED:

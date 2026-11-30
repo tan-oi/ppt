@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
-import { replicate, createReplicate } from "@ai-sdk/replicate";
+import { createReplicate } from "@ai-sdk/replicate";
 import { experimental_generateImage as generateImage } from "ai";
 import { deductCredits, refundCredits } from "@/lib/functions/credits";
 import { auth } from "@/lib/auth";
@@ -27,6 +27,16 @@ export async function POST(req: Request) {
     );
   }
 
+  if (!replicateApiKey) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Add your Replicate API key in API settings to generate images.",
+      },
+      { status: 401 }
+    );
+  }
+
   const userId = session?.user?.id || "guest";
   const creditCost = 3;
 
@@ -44,9 +54,7 @@ export async function POST(req: Request) {
       req.headers.get("x-replicate-model") || "google/nano-banana-2";
 
     try {
-      const replicateProvider = replicateApiKey
-        ? createReplicate({ apiToken: replicateApiKey })
-        : replicate;
+      const replicateProvider = createReplicate({ apiToken: replicateApiKey });
 
       const { image } = await generateImage({
         model: replicateProvider.image(replicateModel),

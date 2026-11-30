@@ -1,8 +1,8 @@
 import { auth } from "@/lib/auth";
 import { buildPresentationPrompt } from "@/lib/config/prompt";
 import { prisma } from "@/lib/prisma";
-import { createOpenRouter, openrouter } from "@openrouter/ai-sdk-provider";
-import { DEFAULT_TEXT_MODEL } from "@/lib/const";
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import { DEFAULT_TEXT_MODEL, ERROR_MESSAGES } from "@/lib/const";
 import { generateObject } from "ai";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
@@ -20,6 +20,13 @@ export async function POST(req: Request) {
   const openrouterApiKey = req.headers.get("x-openrouter-api-key");
 
   const isGuestMode = !userId;
+
+  if (!openrouterApiKey) {
+    return NextResponse.json(
+      { error: "MISSING_API_KEY", message: ERROR_MESSAGES.MISSING_API_KEY },
+      { status: 401 }
+    );
+  }
 
   // if (!session && !isGuestMode) {
   //   return NextResponse.json(
@@ -108,9 +115,7 @@ export async function POST(req: Request) {
       const textModel =
         req.headers.get("x-openrouter-model") || DEFAULT_TEXT_MODEL;
 
-      const provider = openrouterApiKey
-        ? createOpenRouter({ apiKey: openrouterApiKey })
-        : openrouter;
+      const provider = createOpenRouter({ apiKey: openrouterApiKey });
 
       console.log("[outline] generating", {
         model: textModel,
