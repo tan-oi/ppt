@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/lib/icon";
-import { AuthButton } from "../base/auth-button";
+import { GuestButton } from "../base/auth-button";
 import { GuestModeDialog } from "../guest-mode/api-config-dialog";
 import { Button } from "../ui/button";
 import { useState } from "react";
@@ -59,7 +59,7 @@ export function Navbar() {
             >
               {"Open API config"}
             </Button> */}
-            <AuthButton type="small" label={"Get started"} />
+            <GuestButton size="small" label="Get started" />
           </div>
         </div>
       </nav>

@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { authClient } from "@/lib/auth-client";
 import { useUIStore } from "@/lib/store/ui-store";
-import { AuthButton } from "../base/auth-button";
+import { GuestButton } from "../base/auth-button";
 export function CallToAction() {
   const toggleAuth = useUIStore((s) => s.toggleAuth);
 
@@ -47,7 +47,7 @@ export function CallToAction() {
         </p>
 
         <div className="pt-4 flex flex-col gap-2 w-fit mx-auto">
-          <AuthButton type="large" label="Start creating" />
+          <GuestButton size="big" label="Start creating" />
 
           <p className="text-xs text-muted-foreground/50 pt-4">
             Join • No credit card required
